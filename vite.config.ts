@@ -48,6 +48,10 @@ export default ({ mode }) => {
         '/practice': {
           target: env.VITE_API_HOST,
           changeOrigin: true
+        },
+        '/circle': {
+          target: env.VITE_API_HOST,
+          changeOrigin: true
         }
       }
     }

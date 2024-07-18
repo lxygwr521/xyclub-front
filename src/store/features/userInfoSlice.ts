@@ -31,7 +31,7 @@ export const userInfoSlice = createSlice({
     }
   }
 })
-// 导出加减的方法
+// 导出方法
 export const { saveUserInfo } = userInfoSlice.actions
 
 // 默认导出

@@ -1,7 +1,7 @@
 import { message } from 'antd'
 import axios from 'axios'
 
-export default function request(config, url) {
+export default function request(config, url = '') {
   // const navigate = useNavigate()
   const userInfoStorage = localStorage.getItem('userInfo')
   const userInfo = userInfoStorage ? JSON.parse(userInfoStorage) : {}

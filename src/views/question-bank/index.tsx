@@ -82,11 +82,11 @@ const QuestionBank = () => {
   }, [pageIndex, selectedValue.labelId, difficulty])
 
   const scrollHandler = e => {
-    let scrollTop = e.target.scrollTop // listBox 滚动条向上卷曲出去的长度，随滚动变化
-    let clientHeight = e.target.clientHeight // listBox 的视口可见高度，固定不变
-    let scrollHeight = e.target.scrollHeight // listBox 的整体高度，随数据加载变化
-    let saveHeight = 30 // 安全距离，距离底部XX时，触发加载
-    let tempVal = scrollTop + clientHeight + saveHeight
+    const scrollTop = e.target.scrollTop // listBox 滚动条向上卷曲出去的长度，随滚动变化
+    const clientHeight = e.target.clientHeight // listBox 的视口可见高度，固定不变
+    const scrollHeight = e.target.scrollHeight // listBox 的整体高度，随数据加载变化
+    const saveHeight = 30 // 安全距离，距离底部XX时，触发加载
+    const tempVal = scrollTop + clientHeight + saveHeight
     // 如果不加入 saveHeight 安全距离，在 scrollTop + clientHeight == scrollHeight 时，触发加载
     // 加入安全距离，相当于在 scrollTop + clientHeight >= scrollHeight - 30 时，触发加载，比前者更早触发
     if (tempVal >= scrollHeight) {

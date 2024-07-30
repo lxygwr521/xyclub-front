@@ -5,7 +5,7 @@ import { commentSave, getCommentList } from '../../service'
 import { CommentOutlined, FileImageOutlined, PlusOutlined, SmileOutlined } from '@ant-design/icons'
 import './index.less'
 
-const CommentInput = ({ momentId, getList, replyType, targetId = '' }) => {
+const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActive = null }) => {
   const [comment, setComment] = useState<string>('')
   const { userInfo } = useSelector(store => store.userInfo)
   const userInfoStorage = localStorage.getItem('userInfo')
@@ -30,6 +30,7 @@ const CommentInput = ({ momentId, getList, replyType, targetId = '' }) => {
       setComment('')
       setImgList([])
       getList()
+      changeActive?.(false)
     })
   }
 
@@ -171,11 +172,19 @@ const CommentItem = ({
             <div>{formatDistanceToNow(createdTime) || '12小时前'}</div>
             <div onClick={toggleActive} className={`bottom-btn ${active ? 'active' : ''}`}>
               <CommentOutlined />
-              <span style={{ marginLeft: 5 }}>{replyType === 1 ? '评论' : '回复'}</span>
+              <span style={{ marginLeft: 5 }}>
+                {active ? '取消回复' : replyType === 1 ? '评论' : '回复'}
+              </span>
             </div>
           </div>
           {active && (
-            <CommentInput momentId={momentId} getList={getList} targetId={id} replyType={2} />
+            <CommentInput
+              momentId={momentId}
+              getList={getList}
+              targetId={id}
+              replyType={2}
+              changeActive={setActive}
+            />
           )}
           {children?.length
             ? children?.map(item => {
@@ -228,6 +237,7 @@ const CommentList: FC<any> = props => {
           children: flattenNestedObjects(item.children || [])
         }
       })
+      console.log(data, 'data')
       setReplyList(data)
     } else {
       setReplyList([])

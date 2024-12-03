@@ -44,7 +44,8 @@ const QuestionBank = () => {
       pageSize: 20,
       labelId: selectedValue.labelId,
       categoryId: selectedValue.categoryId,
-      subjectDifficult: difficulty || ''
+      subjectDifficult: difficulty || '',
+      subjectType: 4
     }
     req({
       method: 'post',

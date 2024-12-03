@@ -84,7 +84,7 @@ export default class AnswerAnalysis extends Component {
               isCorrect: element.isCorrect,
               optionContent: element.optionContent,
               optionType: element.optionType,
-              isAnswer: 0
+              isAnswer: 0,
             }
             if (respondAnswer.includes(element.optionType)) {
               obj.isAnswer = 1
@@ -95,9 +95,9 @@ export default class AnswerAnalysis extends Component {
             isLoading: false,
             currentIndex: index,
             subjectName: res.data.subjectName,
-            optionList: optionList, // 选项列表
+            optionList: subjectItem.subjectType !== 3 ?  optionList : [], // 选项列表
             labelNames: res.data.labelNames, // 标签列表
-            respondAnswer: respondAnswer, // 你的答案
+            respondAnswer, // 你的答案
             subjectParse: res.data.subjectParse, // 解析
             correctAnswer: res.data.correctAnswer // 正确答案
           })
@@ -126,7 +126,10 @@ export default class AnswerAnalysis extends Component {
       currentIndex,
       isLoading
     } = this.state
+    console.log(subjectList, currentIndex, '1111')
     const isRight = correctAnswer.join('') !== respondAnswer.join('')
+    const isJudgeSubject = subjectList[currentIndex]?.subjectType === 3
+    // const isJudgeSubject = true
     return (
       <Spin spinning={isLoading}>
         <div className='answer-analysis-box'>
@@ -158,13 +161,13 @@ export default class AnswerAnalysis extends Component {
             正确答案：
             {correctAnswer?.length > 0
               ? correctAnswer.map((item, index) => {
-                  return <span key={`correct_answer_${index}`}>{IdKeyLetterKey[item] + ' '}</span>
+                  return <span key={`correct_answer_${index}`}>{isJudgeSubject ? (item === 0 ? '错误' : '正确') : IdKeyLetterKey[item] + ' '}</span>
                 })
               : '空'}
-            你的答案：
+            &nbsp;&nbsp;&nbsp;&nbsp;你的答案：
             {respondAnswer?.length > 0
               ? respondAnswer.map((item, index) => {
-                  return <span key={`respond_answer_${index}`}>{IdKeyLetterKey[item] + ' '}</span>
+                  return <span key={`respond_answer_${index}`}>{isJudgeSubject ? (item === 0 ? '错误' : '正确') : IdKeyLetterKey[item] + ' '}</span>
                 })
               : '空'}
             <span style={isRight ? { color: '#ff431e' } : { color: 'rgba(60, 110, 238, 1)' }}>

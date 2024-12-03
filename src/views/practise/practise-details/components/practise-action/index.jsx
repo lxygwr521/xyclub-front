@@ -1,6 +1,6 @@
 import { debounce } from '@utils'
 import { Button } from 'antd'
-import React, { Fragment } from 'react'
+import  { Fragment } from 'react'
 import { ImgObj, mark } from '../../constant'
 import './index.less'
 

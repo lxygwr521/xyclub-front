@@ -56,9 +56,15 @@ const PracticeDetails = props => {
             subjectTitle: title,
             singleLength: subjectList.filter(item => item.subjectType === 1).length,
             multipleLength: subjectList.filter(item => item.subjectType === 2).length,
-            judgeLength: subjectList.filter(item => item.subjectType === 3).length
+            judgeLength: subjectList.filter(item => item.subjectType === 3).length,
           })
-          getPracticeSubject(subjectList[0], subjectList, 0, [])
+          const list = subjectList.map((item, index) => {
+            return {
+              ...item,
+              active: index === 0
+            }
+          })
+          getPracticeSubject(subjectList[0], list, 0, [])
         }
       })
       .catch(err => console.log(err))
@@ -264,7 +270,6 @@ const PracticeDetails = props => {
     let subObj = list[index]
     let activeList = [] // 多选 选中的答案项
     let isMark = 0 // 是否被标记
-
     // 将其他item设置为未选中
     list.forEach(item => {
       item.active = false
@@ -382,7 +387,7 @@ const PracticeDetails = props => {
           </div>
           <PracticeAction
             isLast={isLast}
-            isMark={isMark}
+            isMark={subjectList[currentIndex]?.isMark || 0}
             onHandleMark={onChangeMark}
             onHandleOver={onChangeOver}
             onHandleAdvanceOver={onChangeAdvanceOver}

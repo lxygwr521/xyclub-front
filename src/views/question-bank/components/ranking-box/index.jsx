@@ -5,7 +5,6 @@ import Ranking3Img from '@/imgs/ranking3Img.png'
 import RankingImg from '@/imgs/rankingImg.png'
 import { debounce } from '@utils'
 import { Popover, Spin, message } from 'antd'
-import React from 'react'
 import { RankingTypeBtnText, RankingTypeText } from '../../constant'
 import './index.less'
 

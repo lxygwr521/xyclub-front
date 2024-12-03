@@ -120,7 +120,7 @@ const PracticeHome = () => {
           )
         })}
       </Card>
-      <div className='bottom-btn'>
+      <div className='bottom-btn1'>
         <Button
           onClick={startPractice}
           type='primary'

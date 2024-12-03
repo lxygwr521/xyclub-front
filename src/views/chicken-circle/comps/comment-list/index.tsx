@@ -74,10 +74,10 @@ const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActiv
         </div>
         <div className='comment-bottom'>
           <div className='icon-box flex'>
-            <div style={{ marginRight: 20 }}>
+            <div style={{ marginRight: 20, cursor: 'pointer' }}>
               <SmileOutlined />
             </div>
-            <div>
+            <div style={{ cursor: 'pointer' }}>
               <Upload
                 name='uploadFile'
                 className='avatar-uploader'
@@ -106,8 +106,8 @@ const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActiv
             <div className='text-num-box' style={{ marginRight: 20 }}>
               {comment.length}/1000
             </div>
-            <Button onClick={saveComment} type='primary'>
-              发送
+            <Button onClick={saveComment} disabled={comment.length === 0} type='primary'>
+              回复
             </Button>
           </div>
         </div>
@@ -146,7 +146,8 @@ const CommentItem = ({
   replyType,
   getList,
   children,
-  picUrlList
+  picUrlList,
+  toName
 }) => {
   const [active, setActive] = useState(false)
   const toggleActive = () => {
@@ -157,7 +158,14 @@ const CommentItem = ({
       <div className='flex align-top'>
         <img src={avatar} className='avatar' alt='头像' />
         <div className='comment-detail-wrapper'>
-          <div className='title'>{userName}</div>
+          {replyType === 1 ? (
+            <div className='title'>{userName}</div>
+          ) : (
+            <div className='title'>
+              {userName} 回复 {toName}：
+            </div>
+          )}
+
           <div className='comment-content'>{content}</div>
           {picUrlList?.length && (
             <Image.PreviewGroup items={picUrlList}>

@@ -24,7 +24,8 @@ const ContributionList = props => {
       .then(res => {
         if (res.success && res.data) {
           setLoading(false)
-          setContributionList(res.data)
+          // setContributionList(res.data)
+          setContributionList([])
         } else {
           setLoading(false)
           setContributionList([])
@@ -79,8 +80,7 @@ const ContributionList = props => {
 
   return (
     <Fragment>
-      {contributionList?.length > 0 && (
-        <RankingBox
+      <RankingBox
           isLoading={loading}
           contributionList={contributionList}
           currentActive={contributeType}
@@ -88,7 +88,6 @@ const ContributionList = props => {
           onHandleRanking={onChangeRanking}
           onHandleJump={onChangeJump}
         />
-      )}
     </Fragment>
   )
 }

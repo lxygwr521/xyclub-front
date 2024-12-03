@@ -24,8 +24,8 @@ const ContributionList = props => {
       .then(res => {
         if (res.success && res.data) {
           setLoading(false)
-          // setContributionList(res.data)
-          setContributionList([])
+          setContributionList(res.data)
+
         } else {
           setLoading(false)
           setContributionList([])

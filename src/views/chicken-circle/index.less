@@ -30,7 +30,6 @@
         background-color: #fff !important;
       }
       .choose-circle {
-        // color: white;
         background-color: rgba(60, 110, 238, 0.1);
       }
     }
@@ -44,8 +43,15 @@
     margin-top: 20px;
     .left-box {
       display: flex;
+      align-items: center;
+      &:first-child{
+        cursor: pointer;
+        &:hover {
+          color: #3c6eee;
+        }
+      }
       div {
-        margin-right: 20px;
+        margin-left: 20px;
         cursor: pointer;
         &:hover {
           color: #3c6eee;

@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { commentSave, getCommentList } from '../../service'
 import { CommentOutlined, FileImageOutlined, PlusOutlined, SmileOutlined } from '@ant-design/icons'
 import './index.less'
+import EmojiPicker from '../emoji-picker'
 
 const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActive = null }) => {
   const [comment, setComment] = useState<string>('')
@@ -75,7 +76,9 @@ const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActiv
         <div className='comment-bottom'>
           <div className='icon-box flex'>
             <div style={{ marginRight: 20, cursor: 'pointer' }}>
-              <SmileOutlined />
+              <EmojiPicker onChoose={txt => setComment(pre => pre + txt)}>
+                <SmileOutlined />
+              </EmojiPicker>
             </div>
             <div style={{ cursor: 'pointer' }}>
               <Upload

@@ -177,6 +177,7 @@ const PracticeDetails = props => {
     if (currentIndex === index) {
       return
     }
+    onChangeNext(false)
     changeData(index)
   }
 
@@ -234,8 +235,7 @@ const PracticeDetails = props => {
    * 下一题
    * @returns
    */
-  const onChangeNext = () => {
-    console.log(subjectList)
+  const onChangeNext = (needNext = true) => {
     const { subjectId, subjectType, activeList } = subjectList[currentIndex]
 
     let params = {
@@ -253,12 +253,10 @@ const PracticeDetails = props => {
       },
       '/practice'
     )
-      .then(res => {
-        console.log(res)
-      })
-      .catch(err => console.log(err))
-    setCurrentIndex(currentIndex + 1)
-    changeData(currentIndex + 1)
+    if (needNext) {
+      setCurrentIndex(currentIndex + 1)
+      changeData(currentIndex + 1)
+    }
   }
 
   /**

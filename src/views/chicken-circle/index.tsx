@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { fetchCircleList, saveMoment, getMoments } from './service'
 import CommentList from './comps/comment-list'
 import './index.less'
+import EmojiPicker from './comps/emoji-picker'
 
 const { Meta } = Card
 
@@ -106,6 +107,10 @@ const Circle = () => {
   }
 
   const publishMoment = async () => {
+    if (!currentSelectCircle?.id) {
+      message.warning('请选择圈子')
+      return
+    }
     const params: any = {
       circleId: currentSelectCircle?.id,
       content: comment
@@ -115,6 +120,7 @@ const Circle = () => {
     }
     const res = await saveMoment(params)
     if (res.success) {
+      setMomentList([])
       setComment('')
       setImgList([])
       setPageInfo({
@@ -211,10 +217,10 @@ const Circle = () => {
         </div>
         <div className='publish-options'>
           <div className='left-box'>
-            <div>
+            <EmojiPicker onChoose={txt => setComment(pre => (pre += txt))}>
               <SmileOutlined />
               <span style={{ marginLeft: '8px' }}>表情</span>
-            </div>
+            </EmojiPicker>
             <Upload
               name='uploadFile'
               className='avatar-uploader'

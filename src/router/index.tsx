@@ -54,6 +54,10 @@ const router = createBrowserRouter([
       {
         path: 'jichi-club',
         Component: lazy(() => import('@views/chicken-circle'))
+      },
+      {
+        path: 'inter-list',
+        Component: lazy(() => import('@views/mock-interview'))
       }
     ]
   }

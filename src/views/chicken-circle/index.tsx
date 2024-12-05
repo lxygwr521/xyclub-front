@@ -99,7 +99,7 @@ const Circle = () => {
     const res = await getMoments({
       pageInfo
     })
-    const concatList = momentList.concat(res.data.result)
+    const concatList = pageInfo.pageNo === 1 ? res.data.result : momentList.concat(res.data.result)
     setMomentList(concatList)
     if (res.data.result < 10 || concatList.length >= res.data.total) {
       finished.current = true
@@ -120,7 +120,7 @@ const Circle = () => {
     }
     const res = await saveMoment(params)
     if (res.success) {
-      setMomentList([])
+      // setMomentList([])
       setComment('')
       setImgList([])
       setPageInfo({
@@ -153,9 +153,11 @@ const Circle = () => {
     const scrollTop = e.target.scrollTop // listBox 滚动条向上卷曲出去的长度，随滚动变化
     const clientHeight = e.target.clientHeight // listBox 的视口可见高度，固定不变
     const scrollHeight = e.target.scrollHeight // listBox 的整体高度，随数据加载变化
-    const saveHeight = 10 // 安全距离，距离底部XX时，触发加载
-    const tempVal = scrollTop + clientHeight + saveHeight
+    const safeHeight = 10 // 安全距离，距离底部XX时，触发加载
+    const tempVal = scrollTop + clientHeight + safeHeight
+    // console.log(tempVal, '111111')
     if (tempVal >= scrollHeight) {
+      console.log(finished.current, 'finished')
       if (!finished.current) {
         setPageInfo({
           pageNo: pageInfo.pageNo + 1,

@@ -1,0 +1,30 @@
+.container{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  .leftBox{
+    flex: 1;
+    height: calc(100vh - 120px);
+    flex-shrink: 0;
+    position: relative;
+    .pdfBox{
+      overflow-y: scroll;
+      height: 100%;
+    }
+    .floatBtn{
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 100;
+    }
+  }
+  .rightBox{
+    flex: 1;
+    flex-shrink: 0;
+  }
+}

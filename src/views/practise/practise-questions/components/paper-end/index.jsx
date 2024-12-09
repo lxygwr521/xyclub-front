@@ -33,7 +33,7 @@ const PaperView = props => {
   })
   useEffect(() => {
     getPreSetContent()
-  }, [type, orderType])
+  }, [type, orderType, pageInfo.pageIndex])
 
   const getPreSetContent = () => {
     let api = '/practice/set/getPreSetContent'
@@ -43,12 +43,13 @@ const PaperView = props => {
     let params = {
       pageInfo: {
         pageNo: pageInfo.pageIndex,
-        pageSize: 8
+        pageSize: 9
       }
     }
     if (type !== 'unfinish') {
       params.orderType = orderType
     }
+    setSpinning(true)
     req(
       {
         method: 'post',
@@ -58,6 +59,7 @@ const PaperView = props => {
       '/practice'
     )
       .then(res => {
+        setSpinning(false)
         if (res.success) {
           setPageInfo({
             ...pageInfo,
@@ -68,7 +70,10 @@ const PaperView = props => {
           setPaperList([])
         }
       })
-      .catch(err => console.log(err))
+      .catch(err => {
+        setSpinning(false)
+        console.log(err)
+      })
   }
 
   const onTabChange = key => {
@@ -82,7 +87,8 @@ const PaperView = props => {
     })
   }
 
-  const handleJump = setId => navigate('/practise-detail/' + setId)
+  const handleJump = (setId, practiceId = '') =>
+    navigate('/practise-detail/' + setId + (practiceId ? '/' + practiceId : ''))
 
   return (
     <Spin spinning={spinning}>
@@ -104,7 +110,7 @@ const PaperView = props => {
                   return (
                     <div
                       className='paper-box-cardlist-body-item'
-                      onClick={() => handleJump(item.setId)}
+                      onClick={() => handleJump(item.setId, item.practiceId || '')}
                       key={`paperList_${index}`}
                     >
                       <h1 className='paper-box-cardlist-body-item-title'>

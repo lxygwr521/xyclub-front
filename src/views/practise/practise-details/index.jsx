@@ -13,7 +13,7 @@ import './index.less'
 
 const PracticeDetails = props => {
   const navigate = useNavigate()
-  const { setId } = useParams()
+  const { setId, practiceId = '' } = useParams()
   const [isMark, setIsMark] = useState(0) // 是否标记
   const [currentActive, setCurrentActive] = useState('')
   const [subjectList, setSubjectList] = useState([])
@@ -38,7 +38,8 @@ const PracticeDetails = props => {
    */
   const getSubjectList = () => {
     let params = {
-      setId
+      setId,
+      practiceId
     }
     req(
       {
@@ -50,21 +51,29 @@ const PracticeDetails = props => {
     )
       .then(res => {
         if (res.data && res.data?.subjectList?.length > 0) {
-          const { subjectList, title, practiceId } = res.data
+          const { subjectList, title, practiceId: pracId } = res.data
           setSubjectInfo({
-            practiceId,
+            practiceId: pracId,
             subjectTitle: title,
             singleLength: subjectList.filter(item => item.subjectType === 1).length,
             multipleLength: subjectList.filter(item => item.subjectType === 2).length,
-            judgeLength: subjectList.filter(item => item.subjectType === 3).length,
+            judgeLength: subjectList.filter(item => item.subjectType === 3).length
           })
+          const cur = practiceId ? subjectList.findIndex(t => t.isAnswer === 0) : 0
           const list = subjectList.map((item, index) => {
             return {
               ...item,
-              active: index === 0
+              active: practiceId ? index === cur : index === 0,
+              activeList: practiceId
+                ? item.isAnswer
+                  ? item.subjectType === 2
+                    ? item.answerContent.split(',').map(t => +t)
+                    : [+item.answerContent]
+                  : []
+                : []
             }
           })
-          getPracticeSubject(subjectList[0], list, 0, [])
+          getPracticeSubject(subjectList[cur], list, cur, [])
         }
       })
       .catch(err => console.log(err))
@@ -185,6 +194,7 @@ const PracticeDetails = props => {
    * 交卷
    */
   const onChangeOver = () => {
+    onChangeNext(false)
     timerRef.current.end()
     let params = {
       setId,

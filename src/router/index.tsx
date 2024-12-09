@@ -44,7 +44,7 @@ const router = createBrowserRouter([
         Component: lazy(() => import('@views/practise/practise-questions'))
       },
       {
-        path: 'practise-detail/:setId',
+        path: 'practise-detail/:setId/:practiceId?',
         Component: lazy(() => import('@views/practise/practise-details/index.jsx'))
       },
       {

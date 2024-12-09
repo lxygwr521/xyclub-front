@@ -16,7 +16,7 @@ const SearchDetails = () => {
   const [isShowSkeleton, setIsShowSkeleton] = useState(true)
   const [questionList, setQuestionList] = useState()
   const [total, setTotal] = useState(0)
-  const [pageIndex, setPageIndex] = useState(0)
+  const [pageIndex, setPageIndex] = useState(1)
   const [searchValue, setSearchValue] = useState()
 
   useEffect(() => {

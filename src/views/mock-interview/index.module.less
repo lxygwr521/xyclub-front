@@ -4,10 +4,10 @@
   align-items: flex-start;
   gap: 20px;
   .leftBox{
-    flex: 1;
+    flex: 1 0 auto;
     height: calc(100vh - 120px);
-    flex-shrink: 0;
     position: relative;
+    max-width: 590px;
     .pdfBox{
       overflow-y: scroll;
       height: 100%;
@@ -24,7 +24,40 @@
     }
   }
   .rightBox{
-    flex: 1;
-    flex-shrink: 0;
+    flex: 1 0 auto;
+    max-width: 590px;
+    .questionWrapper{
+      margin-top: 10px;
+      padding: 20px 10px;
+      .questionTitle{
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        .title{
+          font-weight: bold;
+          font-size: 16px;
+          margin-right: 20px;
+        }
+      }
+      .label{
+        margin-bottom: 10px;
+      }
+      .answerContent{
+        .bottomAction{
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-top: 20px;
+          .rateBox{
+            display: flex;
+            align-items: center;
+          }
+        }
+      }
+    }
+    .submit{
+      text-align: right;
+      margin-top: 20px;
+    }
   }
 }

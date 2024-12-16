@@ -111,6 +111,9 @@ const Header = () => {
   }
 
   const handleJump = value => {
+    if (!value) {
+      return message.warning('请输入想搜索的东西哦~~')
+    }
     navigate('/search-detail?t=' + value)
   }
 
@@ -179,9 +182,7 @@ const Header = () => {
               <Search
                 placeholder='请输入感兴趣的内容～'
                 onSearch={value => {
-                  if (value) {
-                    handleJump(value)
-                  }
+                  handleJump(value)
                 }}
                 style={{ width: 300, borderRadius: '10px' }}
               />

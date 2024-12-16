@@ -20,10 +20,13 @@ const SearchDetails = () => {
   const [searchValue, setSearchValue] = useState()
 
   useEffect(() => {
-    setSearchValue(defaultValue)
-  }, [])
+    if (defaultValue) {
+      setSearchValue(defaultValue)
+    }
+  }, [defaultValue])
 
   const searchSubject = () => {
+    if (!searchValue) return
     setIsShowSkeleton(false)
     req({
       method: 'post',

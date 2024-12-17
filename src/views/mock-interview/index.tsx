@@ -1,4 +1,4 @@
-import { useState, FC, useEffect, useCallback, useMemo } from 'react'
+import { useState, FC, useEffect, useCallback } from 'react'
 import { Button, Card, Divider, Empty, Input, message, Modal, Rate, Steps, Tag, Upload } from 'antd'
 import { InboxOutlined } from '@ant-design/icons'
 import { Document, Page, pdfjs } from 'react-pdf'
@@ -7,7 +7,7 @@ import 'react-pdf/dist/esm/Page/TextLayer.css'
 import req from '@utils/request'
 
 import styles from './index.module.less'
-import { debounce } from '../../utils/index'
+import { useDebounceEffect } from 'ahooks'
 
 pdfjs.GlobalWorkerOptions.workerSrc =
   '//cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.mjs'
@@ -23,18 +23,16 @@ type QuestionItem = {
 
 const desc = ['1分', '2分', '3分', '4分', '5分']
 
-const MockInterView: FC<any> = props => {
+const MockInterView: FC = () => {
   const userInfoStorage = localStorage.getItem('userInfo')
   const { tokenValue = '' } = userInfoStorage ? JSON.parse(userInfoStorage) : {}
 
   const [pdfUrl, setPdfUrl] = useState()
-  // 'http://117.72.10.84:9000/user/icon/_【高级前端工程 师 _ 北京25-35K】刘畅 5年.pdf'
 
   const [pageNum, setPageNum] = useState(1)
   const [keywords, setKeywords] = useState([])
   const [mockList, setMockList] = useState([])
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [answerList, setAnswerList] = useState<QuestionItem[]>([])
 
   const changeUpload = info => {
     const { status, response } = info.file
@@ -55,24 +53,30 @@ const MockInterView: FC<any> = props => {
     )
   }
 
-  const toAnalyse = () => {
-    req(
-      {
-        method: 'post',
-        url: '/interview/analyse',
-        data: {
-          url: pdfUrl
+  useEffect(() => {
+    const toAnalyse = () => {
+      req(
+        {
+          method: 'post',
+          url: '/interview/analyse',
+          data: {
+            url: pdfUrl
+          }
+        },
+        '/interview'
+      ).then(res => {
+        if (res.success && res.data && Array.isArray(res.data.questionList)) {
+          setKeywords(res.data.questionList)
+        } else {
+          setKeywords([])
         }
-      },
-      '/interview'
-    ).then(res => {
-      if (res.success && res.data && Array.isArray(res.data.questionList)) {
-        setKeywords(res.data.questionList)
-      } else {
-        setKeywords([])
-      }
-    })
-  }
+      })
+    }
+
+    if (pdfUrl) {
+      toAnalyse()
+    }
+  }, [pdfUrl])
 
   const getInterQuestion = useCallback(async () => {
     const res = await req(
@@ -89,7 +93,6 @@ const MockInterView: FC<any> = props => {
     if (res.data?.questionList?.length) {
       setMockList(res.data?.questionList || [])
     }
-    console.log(res)
   }, [keywords])
 
   useEffect(() => {
@@ -98,60 +101,60 @@ const MockInterView: FC<any> = props => {
     }
   }, [keywords, getInterQuestion])
 
-  const [inputValue, setInputValue] = useState('')
+  const [answer, setAnswer] = useState('')
+  const [inputValue, setInputValue] = useState<Record<number, string>>({})
 
-  const changeAnswer = e => {
+  useDebounceEffect(
+    () => {
+      setInputValue(val => ({ ...val, [currentIndex]: answer }))
+    },
+    [answer],
+    {
+      wait: 500
+    }
+  )
+
+  const changeAnswer = (e: { target: { value: string } }) => {
     const value = e.target.value
-    setInputValue(value)
-    setAnswerList(pre => {
-      if (pre[currentIndex]) {
-        // pre[currentIndex].userAnswer = value
-        const newItem = { ...pre[currentIndex] }
-        newItem.userAnswer = value
-        return pre.splice(currentIndex, 1, newItem)
-      } else {
-        const list = [...pre]
-        list.push({
-          userAnswer: value,
-          labelName: mockList[currentIndex].labelName,
-          subjectName: mockList[currentIndex].subjectName,
-          userScore: 0
-        })
-        return list
-      }
-    })
+    setAnswer(value)
   }
 
+  const [userScore, setUserScore] = useState<Record<number, number>>({})
+
   const changeScore = (score: number) => {
-    setAnswerList(pre => {
-      if (pre[currentIndex]) {
-        pre[currentIndex].userScore = score
-        const newItem = { ...pre[currentIndex] }
-        newItem.userScore = score
-        return pre.splice(currentIndex, 1, newItem)
-      } else {
-        const list = [...pre]
-        list.push({
-          userAnswer: '',
-          labelName: mockList[currentIndex].labelName,
-          subjectName: mockList[currentIndex].subjectName,
-          userScore: score
-        })
-        return list
-      }
-    })
+    setUserScore(pre => ({ ...pre, [currentIndex]: score }))
+  }
+
+  const reset = () => {
+    setCurrentIndex(0)
+    setAnswer('')
+    setInputValue({})
+    setUserScore({})
   }
 
   const showRightAnswer = () => {
     Modal.info({
       title: '正确答案',
+      width: '50%',
       content: (
-        <div dangerouslySetInnerHTML={{ __html: mockList[currentIndex].subjectAnswer }}></div>
+        <div
+          dangerouslySetInnerHTML={{ __html: mockList[currentIndex].subjectAnswer }}
+          style={{ maxHeight: '500px', overflow: 'scroll' }}
+        ></div>
       )
     })
   }
 
   const submitAnswer = async () => {
+    const questionList = mockList.map((item, index) => {
+      return {
+        labelName: item.labelName,
+        subjectName: item.subjectName,
+        userAnswer: inputValue?.[index] ?? '',
+        userScore: userScore?.[index] ?? 0
+      }
+    })
+
     const res = await req(
       {
         method: 'post',
@@ -159,14 +162,23 @@ const MockInterView: FC<any> = props => {
         data: {
           interviewUrl: pdfUrl,
           engine: 'JI_CHI',
-          questionList: answerList
+          questionList
         }
       },
       '/interview'
     )
     if (res.success) {
-      Modal.info({
+      Modal.confirm({
         title: '面试结果',
+        okText: '再面一次',
+        cancelText: '历史面试',
+        onOk: () => {
+          reset()
+          getInterQuestion()
+        },
+        onCancel: () => {
+          console.log('to history page')
+        },
         content: (
           <div>
             <div>平均分：{res.data.avgScore}</div>
@@ -180,7 +192,7 @@ const MockInterView: FC<any> = props => {
 
   const changeStep = (step: number) => {
     setCurrentIndex(step)
-    setInputValue(answerList?.[step]?.userAnswer ?? '')
+    setAnswer(inputValue?.[step] ?? '')
   }
 
   return (
@@ -225,13 +237,6 @@ const MockInterView: FC<any> = props => {
             <p className='ant-upload-text'>点击或拖拽上传简历，仅支持pdf</p>
           </Dragger>
         )}
-        {pdfUrl ? (
-          <div className={styles.floatBtn}>
-            <Button onClick={toAnalyse} type='primary'>
-              分析简历
-            </Button>
-          </div>
-        ) : null}
       </div>
       <div className={styles.rightBox}>
         <Card title='简历关键字' className={styles.rightTop}>
@@ -246,9 +251,13 @@ const MockInterView: FC<any> = props => {
           <Card title='根据简历关键字，为您推荐如下模拟面试题目'>
             <Steps
               items={mockList.map((_, index) => ({
-                status: index <= currentIndex ? 'process' : 'wait'
+                status:
+                  index < currentIndex && inputValue[index]
+                    ? 'finish'
+                    : index === currentIndex
+                    ? 'process'
+                    : 'wait'
               }))}
-              type='navigation'
               onChange={changeStep}
               current={currentIndex}
             />
@@ -267,7 +276,7 @@ const MockInterView: FC<any> = props => {
                   placeholder='请输入答案~~'
                   rows={8}
                   onChange={changeAnswer}
-                  value={inputValue}
+                  value={answer}
                 ></Input.TextArea>
                 <div className={styles.bottomAction}>
                   <div className={styles.rateBox}>
@@ -275,7 +284,7 @@ const MockInterView: FC<any> = props => {
                     <Rate
                       tooltips={desc}
                       onChange={changeScore}
-                      value={answerList[currentIndex]?.userScore ?? 0}
+                      value={userScore?.[currentIndex] ?? 0}
                     ></Rate>
                   </div>
                   <Button type='primary' onClick={showRightAnswer}>

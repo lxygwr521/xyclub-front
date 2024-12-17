@@ -18,17 +18,17 @@ const menuItems = [
     icon: <UserOutlined style={{ fontSize: '16px' }} />,
     path: '/user-info'
   },
-  // {
-  //   label: '我的收藏',
-  //   key: 2,
-  //   icon: <HeartOutlined style={{ fontSize: '16px' }} />,
-  //   path: '/personal-center/0'
-  // },
   {
     label: '我的点赞',
     key: 3,
     icon: <LikeOutlined style={{ fontSize: '16px' }} />,
     path: '/personal-center/1'
+  },
+  {
+    label: '模拟面试记录',
+    key: 6,
+    icon: <LikeOutlined style={{ fontSize: '16px' }} />,
+    path: ''
   },
   {
     type: 'divider'
@@ -135,7 +135,6 @@ const Header = () => {
         <div className='head-navigator-user-box'>
           <Dropdown
             placement='bottom'
-            // trigger={['click']}
             destroyPopupOnHide
             dropdownRender={() => {
               return (

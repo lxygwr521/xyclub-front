@@ -26,6 +26,7 @@
     "@reduxjs/toolkit": "^1.9.7",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-react": "^1.0.6",
+    "ahooks": "^3.8.4",
     "antd": "^5.9.4",
     "axios": "^1.5.1",
     "lodash": "^4.17.21",

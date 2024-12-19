@@ -25,7 +25,7 @@ const menuItems = [
     path: '/personal-center/1'
   },
   {
-    label: '模拟面试记录',
+    label: '历史面试',
     key: 6,
     icon: <LikeOutlined style={{ fontSize: '16px' }} />,
     path: ''

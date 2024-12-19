@@ -51,7 +51,13 @@ const PracticeDetails = props => {
     )
       .then(res => {
         if (res.data && res.data?.subjectList?.length > 0) {
-          const { subjectList, title, practiceId: pracId } = res.data
+          const { subjectList, title, practiceId: pracId, timeUse } = res.data
+          if (timeUse) {
+            timerRef.current.init(timeUse)
+            timerRef.current.run()
+          } else {
+            timerRef.current.run()
+          }
           setSubjectInfo({
             practiceId: pracId,
             subjectTitle: title,
@@ -80,7 +86,6 @@ const PracticeDetails = props => {
   }
 
   useEffect(() => {
-    timerRef.current.run()
     getSubjectList()
   }, [])
 

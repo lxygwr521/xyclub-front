@@ -46,9 +46,25 @@ class FlipClock extends Component {
   }
 
   // 初始化数字
-  init() {
+  init(time = '') {
+    const timeArr = time.split(':').join('').split('')
+    const curTime = time.split(':')
+    if (curTime.length) {
+      const s =
+        (curTime
+          .map(item => +item)
+          .reduce((total, cur, index) => total + cur * Math.pow(60, [2, 1, 0][index]), 0) -
+          1) *
+        1000
+      this.setState({
+        hou: +curTime[0],
+        minutes: +curTime[1],
+        second: +curTime[2],
+        strikes: s
+      })
+    }
     for (let i = 0; i < this.flipObjs.length; i++) {
-      this.flipObjs[i].setFront(0)
+      this.flipObjs[i].setFront(timeArr?.[i] || 0)
     }
   }
   // 开始计时

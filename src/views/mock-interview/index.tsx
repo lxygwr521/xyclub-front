@@ -8,6 +8,7 @@ import req from '@utils/request'
 
 import styles from './index.module.less'
 import { useDebounceEffect } from 'ahooks'
+import { useNavigate } from 'react-router-dom'
 
 pdfjs.GlobalWorkerOptions.workerSrc =
   '//cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.mjs'
@@ -24,6 +25,7 @@ type QuestionItem = {
 const desc = ['1分', '2分', '3分', '4分', '5分']
 
 const MockInterView: FC = () => {
+  const navigate = useNavigate()
   const userInfoStorage = localStorage.getItem('userInfo')
   const { tokenValue = '' } = userInfoStorage ? JSON.parse(userInfoStorage) : {}
 
@@ -177,7 +179,7 @@ const MockInterView: FC = () => {
           getInterQuestion()
         },
         onCancel: () => {
-          console.log('to history page')
+          navigate('/inter-history')
         },
         content: (
           <div>

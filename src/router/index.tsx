@@ -58,6 +58,14 @@ const router = createBrowserRouter([
       {
         path: 'inter-list',
         Component: lazy(() => import('@views/mock-interview'))
+      },
+      {
+        path: 'inter-history',
+        Component: lazy(() => import('@views/mock-interview/mock-history'))
+      },
+      {
+        path: 'inter-detail/:id',
+        Component: lazy(() => import('@views/mock-interview/mock-detail'))
       }
     ]
   }

@@ -1,5 +1,5 @@
 import Logo from '@/imgs/logo.jpg'
-import { LikeOutlined, LoginOutlined, UserOutlined } from '@ant-design/icons'
+import { HistoryOutlined, LikeOutlined, LoginOutlined, UserOutlined } from '@ant-design/icons'
 import TopMenu from '@components/top-menu'
 import LoginQrcode from '@imgs/personal_qr_code.jpg'
 import req from '@utils/request'
@@ -27,8 +27,8 @@ const menuItems = [
   {
     label: '历史面试',
     key: 6,
-    icon: <LikeOutlined style={{ fontSize: '16px' }} />,
-    path: ''
+    icon: <HistoryOutlined style={{ fontSize: '16px' }} />,
+    path: '/inter-history'
   },
   {
     type: 'divider'

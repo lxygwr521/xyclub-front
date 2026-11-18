@@ -1,9 +1,58 @@
 import req from '@utils/request'
 import { Button, Card, Checkbox, Descriptions } from 'antd'
 import type { CardTabListType } from 'antd/es/card'
-import { useEffect, useState } from 'react'
+import type { CheckboxChangeEvent } from 'antd/es/checkbox'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './index.less'
+
+interface SpecialPracticeLabel {
+  assembleId: string
+  labelName: string
+}
+
+interface SpecialPracticeCategory {
+  categoryId: number
+  categoryName: string
+  labelList: SpecialPracticeLabel[]
+}
+
+interface SpecialPracticePrimaryCategory {
+  primaryCategoryId: number
+  primaryCategoryName: string
+  categoryList: SpecialPracticeCategory[]
+}
+
+interface SpecialPracticeResponse {
+  success: boolean
+  data?: SpecialPracticePrimaryCategory[]
+}
+
+interface AddPracticeResponse {
+  success: boolean
+  data?: { setId: string | number }
+}
+
+interface CategoryCheckboxItem extends SpecialPracticeCategory {
+  children: Array<{ label: string; value: string }>
+}
+
+type CheckedInfo = Record<number, string[]>
+
+/**
+ * 将接口返回的二级分类和标签转换为复选框需要的数据结构。
+ */
+const convertCategoryList = (
+  categoryList: SpecialPracticeCategory[] = []
+): CategoryCheckboxItem[] =>
+  categoryList.map(item => ({
+    ...item,
+    children: item.labelList.map(label => ({
+      label: label.labelName,
+      value: label.assembleId
+    }))
+  }))
+
 const apiName = {
   /**
    * 查询专项练习
@@ -20,53 +69,68 @@ const PracticeHome = () => {
   const navigate = useNavigate()
 
   const [primaryList, setPrimaryList] = useState<CardTabListType[]>([])
-  const [dataList, setDataList] = useState([])
-  const [currentCateId, setCurrentCateId] = useState()
-  const [checkedInfo, setCheckedInfo] = useState({})
+  const [sourceList, setSourceList] = useState<SpecialPracticePrimaryCategory[]>([])
+  const [dataList, setDataList] = useState<CategoryCheckboxItem[]>([])
+  const [currentCateId, setCurrentCateId] = useState<string>()
+  const [checkedInfo, setCheckedInfo] = useState<CheckedInfo>({})
 
-  const getContent = () => {
+  const getContent = useCallback(() => {
     req(
       {
         method: 'post',
         url: apiName.getSpecialPracticeContent
       },
       '/practice'
-    ).then((res: any) => {
-      if (res.success && res.data) {
+    ).then(res => {
+      const response = res as unknown as SpecialPracticeResponse
+      const categoryList = response.data ?? []
+      if (response.success && categoryList.length > 0) {
+        const firstCategory = categoryList[0]
+        setSourceList(categoryList)
         setPrimaryList(
-          res.data.map(t => ({ tab: t.primaryCategoryName, key: t.primaryCategoryId }))
+          categoryList.map(category => ({
+            tab: category.primaryCategoryName,
+            key: String(category.primaryCategoryId)
+          }))
         )
-        setDataList(
-          res.data[0].categoryList.map(item => {
-            return {
-              ...item,
-              children: item.labelList.map(t => ({ label: t.labelName, value: t.assembleId }))
-            }
-          })
-        )
-        setCurrentCateId(res.data[0].primaryCategoryId)
+        setDataList(convertCategoryList(firstCategory.categoryList))
+        setCurrentCateId(String(firstCategory.primaryCategoryId))
+        setCheckedInfo({})
       }
     })
-  }
+  }, [])
 
   useEffect(() => {
     getContent()
-  }, [])
+  }, [getContent])
 
-  const onCheckAllChange = (e: any, categoryId: number) => {
+  const onCheckAllChange = (e: CheckboxChangeEvent, categoryId: number) => {
     const checked = e.target.checked
     const checkedInfoNew = { ...checkedInfo }
-    checkedInfoNew[categoryId] = checked
-      ? dataList.filter(t => t.categoryId === categoryId)[0].children.map(t => t.value)
-      : []
+    const category = dataList.find(item => item.categoryId === categoryId)
+    checkedInfoNew[categoryId] = checked && category ? category.children.map(item => item.value) : []
     setCheckedInfo({ ...checkedInfoNew })
   }
 
-  const changeItem = (id, value) => {
+  const changeItem = (id: number, value: string[]) => {
     setCheckedInfo({
       ...checkedInfo,
       [id]: value
     })
+  }
+
+  /**
+   * 切换一级分类时，展示该分类下的二级分类和标签，并清空上一分类的选择。
+   */
+  const onTabChange = (key: string) => {
+    const currentCategory = sourceList.find(
+      item => String(item.primaryCategoryId) === String(key)
+    )
+    if (!currentCategory) return
+
+    setCurrentCateId(String(key))
+    setDataList(convertCategoryList(currentCategory.categoryList))
+    setCheckedInfo({})
   }
 
   const startPractice = () => {
@@ -82,16 +146,21 @@ const PracticeHome = () => {
       },
       '/practice'
     ).then(res => {
-      if (res.success && res.data) {
-        navigate('/practise-detail/' + res.data.setId)
+      const response = res as unknown as AddPracticeResponse
+      if (response.success && response.data) {
+        navigate('/practise-detail/' + response.data.setId)
       }
     })
   }
 
   return (
     <div>
-      <Card tabList={primaryList}>
-        {dataList.map((item: { categoryName: string; categoryId: number; children: any[] }) => {
+      <Card
+        tabList={primaryList}
+        activeTabKey={currentCateId}
+        onTabChange={onTabChange}
+      >
+        {dataList.map(item => {
           return (
             <Descriptions
               title={item.categoryName}

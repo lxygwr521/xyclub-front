@@ -8,7 +8,8 @@ import { useNavigate } from 'react-router-dom'
 
 import './index.less'
 
-const loginApiName = '/user/doLogin'
+const useDevLogin = import.meta.env.DEV && import.meta.env.VITE_USE_DEV_LOGIN === 'true'
+const loginApiName = useDevLogin ? '/user/devLogin' : '/user/doLogin'
 
 const Login = () => {
   const [validCode, setValidCode] = useState('')
@@ -42,7 +43,7 @@ const Login = () => {
       {
         method: 'get',
         url: loginApiName,
-        params: { validCode }
+        params: useDevLogin ? { loginId: validCode } : { validCode }
       },
       '/auth'
     ).then(async res => {
@@ -62,9 +63,22 @@ const Login = () => {
   return (
     <div className='login-box'>
       <div className='login-container-inner'>
-        <div className='notes'></div>
+        <div className='notes'>
+          <h1>
+            让每一次练习，
+            <br />
+            都有所收获。
+          </h1>
+          <p>梳理知识，练习面试题，与同行交流。</p>
+          <div className='login-topics'>
+            <span>题库学习</span>
+            <span>专项练习</span>
+            <span>社区交流</span>
+          </div>
+        </div>
         <div className='qrcode-box'>
           <div className='qrcode-desc'>
+            <h2>登录，继续你的学习</h2>
             <p>微信扫码关注公众号</p>
             <p>公众号发送 “验证码”开启加薪之路</p>
           </div>
@@ -73,7 +87,13 @@ const Login = () => {
           </div>
           <div className='qrcode-form'>
             <Space>
-              <Input maxLength={3} placeholder='验证码' onChange={changeCode} value={validCode} />
+              <Input
+                id='login-code'
+                maxLength={useDevLogin ? undefined : 3}
+                placeholder={useDevLogin ? '请输入验证码' : '验证码'}
+                onChange={changeCode}
+                value={validCode}
+              />
               <Button type='primary' ghost onClick={doLogin}>
                 登录
               </Button>

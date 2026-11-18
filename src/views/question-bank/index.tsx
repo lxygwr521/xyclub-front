@@ -35,6 +35,8 @@ const QuestionBank = () => {
     setQuestionList([])
     setTotal(0)
     setPageIndex(1)
+    setFinished(false)
+    setSwitchFlag(false)
   }
 
   const queryQuestionList = () => {
@@ -44,8 +46,8 @@ const QuestionBank = () => {
       pageSize: 20,
       labelId: selectedValue.labelId,
       categoryId: selectedValue.categoryId,
-      subjectDifficult: difficulty || '',
-      subjectType: 4
+      // 不限定题型，当前分类和标签下的四种题型统一展示。
+      subjectDifficult: difficulty || ''
     }
     req({
       method: 'post',

@@ -5,6 +5,7 @@ import { useDispatch } from 'react-redux'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 // 引入对应的方法
 import './App.less'
+import './assets/visual-refresh.less'
 import { saveUserInfo } from './store/features/userInfoSlice.ts'
 
 const apiName = {

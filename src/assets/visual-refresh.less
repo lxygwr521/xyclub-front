@@ -1,0 +1,647 @@
+// 视觉层覆盖集中管理，不改变页面状态、事件或接口。
+:root {
+  --club-primary: #315fce;
+  --club-ink: #24334b;
+  --club-muted: #596980;
+  --club-line: #e3e8f0;
+}
+
+html body {
+  color: var(--club-ink);
+}
+.app-main {
+  min-width: 0;
+  background: #f4f6fa;
+  user-select: text;
+  -webkit-user-select: text;
+  .content-box {
+    max-width: 100%;
+    min-height: 0;
+  }
+  .copyright {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--club-muted);
+  }
+  .copyright a {
+    color: inherit;
+  }
+
+  .head-navigator-box {
+    height: 58px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--club-line);
+    z-index: 20;
+  }
+  .head-navigator {
+    width: min(1200px, calc(100% - 32px));
+    min-height: 58px;
+    gap: 20px;
+  }
+  .head-navigator-left {
+    min-width: 0;
+  }
+  .top-menu-list {
+    align-self: stretch;
+    align-items: center;
+  }
+  .top-menu-list .top-menu-item {
+    margin: 0 20px;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 160ms ease;
+  }
+  .head-navigator-logo {
+    flex-shrink: 0;
+    margin-right: 24px;
+  }
+  .head-navigator-user-img {
+    flex-shrink: 0;
+    box-shadow: none;
+  }
+
+  .question-bank-box {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    gap: 24px;
+    .mask-box {
+      min-width: 0;
+      border: 1px solid var(--club-line);
+      background: #fff;
+    }
+    .ranking-box {
+      margin-left: 0;
+      flex: 0 0 280px;
+    }
+    .mask-box .question-box .category-list-box {
+      padding: 24px 24px 12px;
+    }
+  }
+
+  .question-list-filter {
+    padding: 12px 24px 24px;
+    .question-filter-container {
+      padding: 0;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .question-list-container {
+      .ant-table-thead > tr > th {
+        color: var(--club-muted);
+        font-size: 12px;
+        background: #f8faff;
+      }
+      .ant-table-tbody > tr > td {
+        padding: 16px 12px;
+        vertical-align: middle;
+      }
+      .question-info-container .question-info-desc {
+        line-height: 1.65;
+        color: var(--club-ink);
+      }
+      .question-info-container .question-info-tags {
+        gap: 6px;
+        flex-wrap: wrap;
+        padding-bottom: 0;
+      }
+      .question-info-container .question-info-tags .question-info-tag {
+        margin: 0;
+        font-size: 12px !important;
+      }
+    }
+  }
+
+  .category-box .first-category-list {
+    gap: 12px;
+    flex-wrap: wrap;
+    .first-category-item {
+      margin-right: 0;
+      border-radius: 8px;
+      transition: box-shadow 160ms ease;
+      &:hover {
+        transform: none;
+        box-shadow: 0 0 0 2px var(--club-primary);
+      }
+      &-active {
+        transform: none;
+        outline: 2px solid var(--club-primary);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .practice-questions-container {
+    width: 100%;
+    gap: 24px;
+    .practice-questions-menu {
+      margin-right: 0;
+      border: 1px solid var(--club-line);
+      border-radius: 10px;
+    }
+    .practice-questions-box {
+      min-width: 0;
+      padding: 28px 32px;
+      border: 1px solid var(--club-line);
+      border-radius: 10px;
+    }
+  }
+  .brush-questions-box {
+    width: 100%;
+    padding: 28px 40px;
+    border: 1px solid var(--club-line);
+    border-radius: 10px;
+    .question-content {
+      margin-top: 28px;
+      line-height: 1.8;
+    }
+    .answer-content {
+      padding: 20px 24px;
+      background: #f0f4fc !important;
+      line-height: 1.9;
+    }
+    .right {
+      margin-left: auto;
+      justify-content: flex-end;
+    }
+  }
+
+  .upload-questions-box,
+  .personal-center-box,
+  .search-details-box,
+  .details-container,
+  .practice-analytic-box {
+    width: 100%;
+    min-width: 0;
+    border-radius: 10px;
+  }
+  .search-details-box {
+    padding: 28px 32px;
+  }
+
+  .circle-box {
+    .top-input-card {
+      border: 1px solid transparent;
+      padding: 14px 16px;
+    }
+    .top-input-card:focus-within {
+      border-color: var(--club-primary);
+      box-shadow: 0 0 0 3px #315fce12;
+    }
+    .publish-options {
+      align-items: center;
+      gap: 16px;
+    }
+    .card-footer {
+      border-color: var(--club-line);
+    }
+  }
+
+  .login-box {
+    .login-container-inner {
+      width: min(1040px, calc(100% - 64px));
+      gap: 64px;
+      .notes {
+        line-height: 1.9;
+      }
+      .qrcode-box {
+        flex-shrink: 0;
+        padding: 32px 28px;
+        height: auto;
+        min-height: 400px;
+        border-radius: 16px;
+        box-shadow: 0 16px 48px #162b4b26;
+      }
+      .qrcode-form {
+        margin-top: 20px;
+      }
+      .qrcode-img img {
+        max-width: 100%;
+        height: auto;
+      }
+    }
+  }
+}
+
+button,
+.ant-btn,
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+body .ant-input:focus,
+body .ant-input-focused,
+body .ant-input-affix-wrapper-focused {
+  border-color: var(--club-primary);
+  box-shadow: 0 0 0 3px #315fce19;
+}
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--club-primary);
+  outline-offset: 3px;
+}
+.ant-modal .ant-modal-content {
+  max-width: 100%;
+}
+
+@media (max-width: 1000px) {
+  .app-main {
+    .head-navigator {
+      gap: 12px;
+    }
+    .head-navigator-logo {
+      margin-right: 8px;
+    }
+    .head-navigator-input-box .ant-input-search {
+      max-width: 180px;
+    }
+    .question-bank-box {
+      gap: 16px;
+    }
+    .question-bank-box .ranking-box {
+      flex-basis: 230px;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .app-main {
+    padding-top: 112px !important;
+    .head-navigator-box {
+      height: auto;
+    }
+    .head-navigator {
+      flex-wrap: wrap;
+      gap: 0;
+      width: calc(100% - 24px);
+    }
+    .head-navigator-left {
+      flex-basis: 100%;
+      overflow-x: auto;
+    }
+    .head-navigator-logo {
+      margin-right: 4px;
+    }
+    .head-navigator-logo img {
+      max-width: 104px;
+      object-fit: contain;
+    }
+    .top-menu-list .top-menu-item {
+      margin: 0 8px;
+      font-size: 14px;
+    }
+    .head-navigator-user-box {
+      width: 100%;
+      justify-content: flex-end;
+      padding-bottom: 8px;
+    }
+    .question-bank-box {
+      flex-direction: column;
+      overflow: auto;
+    }
+    .question-bank-box .mask-box {
+      overflow: visible;
+      flex: none;
+    }
+    .question-bank-box .ranking-box {
+      width: 100%;
+      flex: none;
+      overflow: visible;
+    }
+    .practice-questions-container {
+      flex-direction: column;
+      gap: 16px;
+    }
+    .practice-questions-container .practice-questions-box {
+      width: 100%;
+      padding: 20px 16px;
+    }
+    .practice-questions-container .practice-questions-menu {
+      width: 100%;
+    }
+    .brush-questions-box {
+      padding: 20px 16px;
+    }
+    .login-box {
+      min-height: 520px;
+    }
+    .login-box .login-container-inner {
+      width: calc(100% - 32px);
+      flex-direction: column;
+      gap: 24px;
+      height: auto;
+    }
+    .login-box .login-container-inner .notes {
+      max-width: 400px;
+    }
+    .login-box .login-container-inner .qrcode-box {
+      width: min(400px, 100%);
+    }
+  }
+}
+// UI UX Pro Max：内容优先、低饱和分类、清晰选中态及可见滚动条。
+.app-main {
+  .head-navigator {
+    min-height: 64px;
+  }
+  .head-navigator-box {
+    height: 64px;
+  }
+  .top-menu-list .top-menu-item {
+    min-height: 44px;
+  }
+  .top-menu-list .top-menu-line {
+    bottom: 0;
+  }
+  .head-navigator-input-box .ant-input-group-wrapper {
+    border-radius: 8px;
+  }
+  .category-list-container .category-box .category-card {
+    background: #f5f7fb !important; // 覆盖数据循环内的装饰色，保留原有选中判断。
+    color: var(--club-ink);
+    border: 1px solid var(--club-line);
+    border-radius: 8px;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+    .category-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .category-card-count {
+      color: var(--club-muted);
+    }
+    &:hover {
+      transform: none;
+      border-color: #8da9e9;
+    }
+    &.active {
+      transform: none;
+      background: #edf3ff !important;
+      border-color: var(--club-primary);
+      box-shadow: inset 0 -3px var(--club-primary);
+    }
+  }
+  .category-box .swiper {
+    padding-bottom: 4px;
+  }
+  .label-list-box .label-list-item {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 8px 0;
+    line-height: 1.6;
+    align-items: center;
+    .label-title {
+      width: 100%;
+      color: var(--club-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .label-tag {
+      margin: 0;
+      padding: 5px 10px;
+      border-radius: 6px;
+      line-height: 1.5;
+      white-space: normal;
+    }
+    .ant-tag-checkable:not(.ant-tag-checkable-checked):hover {
+      background: #edf3ff;
+      color: var(--club-primary);
+    }
+  }
+  .ranking-box .ranking-list-box {
+    margin: 0 0 20px;
+    border: 1px solid var(--club-line);
+    border-radius: 8px;
+    box-shadow: none;
+    max-height: none;
+    .ranking-list-header {
+      min-height: 56px;
+      font-weight: 600;
+    }
+    .ranking-item {
+      padding: 12px 0;
+    }
+    .ranking-head-img {
+      box-shadow: none;
+      margin-right: 10px;
+    }
+    .ranking-right {
+      color: var(--club-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .ranking-btn-go {
+      width: 100%;
+      border-radius: 6px;
+      background: var(--club-primary);
+      box-shadow: none;
+      height: 40px;
+    }
+  }
+  .practice-questions-container .practice-questions-box .but {
+    display: flow-root;
+    margin-bottom: 24px;
+  }
+  .practice-questions-container .practice-questions-box .but .button {
+    border-radius: 6px;
+  }
+  .personal-center-box {
+    .personal-center-introduction {
+      height: auto;
+      min-height: 120px;
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 1px solid var(--club-line);
+      border-radius: 8px;
+      gap: 24px;
+    }
+    .personal-center-introduction .personal-center-introduction-detail {
+      margin-left: 0;
+    }
+    .personal-center-introduction .personal-center-introduction-result {
+      margin-right: 0;
+    }
+    .personal-center-content {
+      gap: 24px;
+    }
+    .personal-center-content-left {
+      flex: 0 0 220px;
+      border: 1px solid var(--club-line);
+    }
+    .personal-center-content-right {
+      margin: 0;
+      min-width: 0;
+      border: 1px solid var(--club-line);
+    }
+  }
+  .circle-box .ant-card {
+    border-color: var(--club-line);
+    box-shadow: none;
+  }
+  .login-box {
+    background: #f4f6fa;
+    min-height: 540px;
+    .login-container-inner {
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: none;
+      min-height: 100%;
+      height: auto;
+      padding: 48px 0;
+      margin: auto;
+      .notes {
+        color: var(--club-ink);
+        max-width: 460px;
+      }
+      .notes h1 {
+        font-size: clamp(28px, 3vw, 42px);
+        line-height: 1.5;
+        letter-spacing: -0.03em;
+        font-weight: 600;
+        margin: 0 0 24px;
+      }
+      .notes p {
+        font-size: 16px;
+        color: var(--club-muted);
+      }
+      .login-topics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 32px;
+      }
+      .login-topics span {
+        padding: 0 0 0 12px;
+        border-left: 2px solid #9bb3e8;
+        font-size: 14px;
+      }
+      .qrcode-box {
+        border: 1px solid var(--club-line);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px #24334b06;
+        min-height: 0;
+      }
+      .qrcode-desc {
+        padding: 0 0 20px;
+        color: var(--club-muted);
+        font-size: 14px;
+        line-height: 1.9;
+      }
+      .qrcode-desc h2 {
+        margin: 0 0 16px;
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--club-ink);
+      }
+      .qrcode-img {
+        padding: 12px;
+      }
+      .qrcode-form {
+        text-align: left;
+      }
+      .qrcode-form label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .qrcode-form .ant-space {
+        display: flex;
+      }
+      .qrcode-form .ant-space-item:first-child {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c9d2df;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+@media (max-width: 760px) {
+  .app-main {
+    .head-navigator-box {
+      height: auto;
+    }
+    .head-navigator {
+      min-height: 64px;
+    }
+    .head-navigator-left {
+      overflow: visible;
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .head-navigator-logo {
+      width: 100%;
+      height: 44px;
+    }
+    .head-navigator-logo img {
+      height: 40px !important;
+    }
+    .top-menu-list {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .top-menu-list .top-menu-item {
+      margin: 0;
+      padding: 0 8px;
+    }
+    .head-navigator-user-box {
+      min-height: 44px;
+    }
+    padding-top: 144px !important;
+    .personal-center-box .personal-center-introduction {
+      flex-wrap: wrap;
+    }
+    .personal-center-box .personal-center-content {
+      flex-direction: column;
+    }
+    .personal-center-box .personal-center-content-left {
+      flex: auto;
+      width: 100%;
+      min-height: 0;
+    }
+    .login-box .login-container-inner {
+      padding: 24px 0;
+      gap: 32px;
+      width: calc(100% - 32px);
+      align-items: stretch;
+      .qrcode-box {
+        width: 100%;
+        max-width: 400px;
+        min-width: 0;
+        margin: 0 auto;
+      }
+    }
+    .login-box .login-container-inner .notes h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    .login-box .login-container-inner .login-topics {
+      margin-top: 16px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

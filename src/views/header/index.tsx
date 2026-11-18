@@ -1,6 +1,7 @@
 import Logo from '@/imgs/logo.jpg'
 import { HistoryOutlined, LikeOutlined, LoginOutlined, UserOutlined } from '@ant-design/icons'
 import TopMenu from '@components/top-menu'
+import HeadImg from '@imgs/head.jpg'
 import LoginQrcode from '@imgs/personal_qr_code.jpg'
 import req from '@utils/request'
 import { Button, Dropdown, Input, Modal, Popover, Space, message } from 'antd'
@@ -174,7 +175,7 @@ const Header = () => {
               )
             }}
           >
-            <Button type='link'>升职加薪必看</Button>
+            {/* <Button type='link'>升职加薪必看</Button> */}
           </Dropdown>
           {'/question-bank' == pathname && (
             <div className='head-navigator-input-box'>
@@ -204,9 +205,8 @@ const Header = () => {
                 {userInfo.avatar ? (
                   <img src={userInfo.avatar} style={{ width: 36, height: 36 }} />
                 ) : (
-                  <div />
+                  <img src={HeadImg} style={{ width: 36, height: 36 }} />
                 )}
-                {/* <img src={userInfo.avatar || Head} style={{ width: 36, height: 36 }} /> */}
               </Dropdown>
             </div>
           )}

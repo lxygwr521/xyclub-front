@@ -1,9 +1,12 @@
 import GoodCollectionError from '@components/good-collection-error'
 import req from '@utils/request'
-import { Pagination } from 'antd'
+import { Alert, Button, Pagination, Skeleton, Tag } from 'antd'
+import AnswerPanel from './components/answer-panel'
+import { normalizeQuestionDetail, questionTypes, QuestionDetail } from './detail'
 import { Component, Fragment, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import './index.less'
+import './reading.less'
 
 const grade: Record<string, string> = {
   1: '初级',
@@ -15,57 +18,67 @@ const grade: Record<string, string> = {
 
 const BrushQuestions = () => {
   const { id } = useParams()
-  const [question, setQuestion] = useState<Record<string, any>>(null)
-  const [index, setIndex] = useState(1)
+  const [question, setQuestion] = useState<QuestionDetail | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
 
   useEffect(() => {
+    let active = true
+    setQuestion(null)
+    setError('')
     if (!id) return
-    req({
-      method: 'post',
-      data: {
-        id
-      },
-      url: '/querySubjectInfo'
-    })
-      .then(res => {
-        if (res.success && res.data) {
-          setQuestion(res.data)
-        }
+    setLoading(true)
+    req({ method: 'post', data: { id }, url: '/querySubjectInfo' })
+      .then((res: any) => {
+        if (!active) return
+        if (res.success && res.data) setQuestion(res.data)
+        else setError(res.message || '题目不存在或已删除')
       })
-      .catch(err => console.log(err))
-  }, [id])
+      .catch(() => { if (active) setError('题目加载失败，请重试') })
+      .finally(() => { if (active) setLoading(false) })
+    // 路由变化后忽略过期响应，避免旧题覆盖当前题目。
+    return () => { active = false }
+  }, [id, retry])
 
+  const detail = question ? normalizeQuestionDetail(question) : null
+  const knownType = question && Boolean(questionTypes[question.subjectType])
   return (
-    <div className='brush-questions-box'>
-      <div className='question-box'>
-        <div className='question'>
-          <div className='question-type'>
-            <div className='number'>{index}</div>
-            <div className='type'>问答题</div>
-          </div>
-        </div>
-      </div>
-      {question ? (
+    <div className='brush-questions-box reading-question'>
+      {loading ? <Skeleton active paragraph={{ rows: 6 }} /> : error ? (
+        <Alert type='warning' message={error} action={<Button onClick={() => setRetry(retry + 1)}>重试</Button>} />
+      ) : question && detail ? (
         <Fragment>
-          <div className='question-content'>
-            <div className='difficulty'>
-              {grade[question.subjectDifficult]}-{question?.labelName.join('、')}
-            </div>
-            <div>{question.subjectName}</div>
+          <div className='reading-question-meta'>
+            <Tag color='blue'>{questionTypes[question.subjectType] || '未知题型'}</Tag>
+            <span>{grade[question.subjectDifficult ?? ''] || '难度未设置'}</span>
+            {(question.labelName || []).map(label => <Tag key={label}>{label}</Tag>)}
           </div>
-          <div className='answer-box'>
-            <div className='reference-answer'>参考答案</div>
-            <div
-              className='answer-content wang-editor-style'
-              dangerouslySetInnerHTML={{
-                __html: question.subjectAnswer
-              }}
-            ></div>
-            <br />
-          </div>
-          <div className='change-question-box'>
-            <GoodCollectionError detail={question} />
-          </div>
+          <h1 className='reading-question-title'>{question.subjectName}</h1>
+          {!knownType ? <Alert type='warning' message='暂不支持该题型展示' /> : (
+            <Fragment>
+              {question.subjectType !== 4 && (
+                <Fragment>
+                  <ul className='reading-options'>
+                    {detail.options.map(option => (
+                      <li key={option.key} className={option.correct ? 'reading-option is-correct' : 'reading-option'}>
+                        <span className='reading-option-label'>{option.label}</span>
+                        {option.content && <span className='reading-option-content'>{option.content}</span>}
+                        {option.correct && <Tag color='green'>正确答案</Tag>}
+                      </li>
+                    ))}
+                  </ul>
+                  <section className='reading-answer-panel'>
+                    <h2>正确答案</h2>
+                    <p>{detail.answer}</p>
+                  </section>
+                </Fragment>
+              )}
+              {question.subjectType === 4 && <AnswerPanel title='参考答案' content={question.subjectAnswer} emptyText='暂无参考答案' />}
+              <AnswerPanel title='答案解析' content={question.subjectParse} emptyText='暂无解析' />
+            </Fragment>
+          )}
+          <div className='change-question-box'><GoodCollectionError key={question.id} detail={question} /></div>
         </Fragment>
       ) : null}
     </div>

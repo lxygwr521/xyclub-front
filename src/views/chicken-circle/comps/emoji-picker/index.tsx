@@ -1,13 +1,18 @@
 import { Popover } from 'antd'
+import type { ReactNode } from 'react'
 import './index.less'
 
 const emojiStr =
   '😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠ * 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💋 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣ 💔 ❤ 🧡 💛 💚 💙 💜 🤎 🖤 🤍 💯 💢 💥 💫 💦 💨 🕳 💣 💬 👁‍🗨 🗨 🗯 💭 '
 
-import { FC } from 'react'
-const EmojiPicker: FC<any> = ({ onChoose, children }) => {
-  const emojiList = emojiStr.split(' ')
+const emojiList = emojiStr.trim().split(' ')
 
+interface EmojiPickerProps {
+  children: ReactNode
+  onChoose: (emoji: string) => void
+}
+
+const EmojiPicker = ({ onChoose, children }: EmojiPickerProps) => {
   const content = (
     <div className='emoji-wrapper'>
       {emojiList.map(item => {
@@ -20,6 +25,21 @@ const EmojiPicker: FC<any> = ({ onChoose, children }) => {
     </div>
   )
 
-  return <Popover content={content}>{children}</Popover>
+  return (
+    <div className='emoji-picker-anchor'>
+      <Popover
+        trigger='click'
+        placement='rightTop'
+        content={content}
+        getPopupContainer={trigger => trigger.parentElement ?? document.body}
+        classNames={{ root: 'emoji-picker-popover' }}
+        arrow={false}
+      >
+        <button className='emoji-picker-trigger' type='button' aria-label='选择表情'>
+          {children}
+        </button>
+      </Popover>
+    </div>
+  )
 }
 export default EmojiPicker

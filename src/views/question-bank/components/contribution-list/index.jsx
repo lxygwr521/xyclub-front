@@ -7,7 +7,7 @@ import { mockRankingModuleList } from '../../mock'
 import RankingBox from '../ranking-box'
 
 const ContributionList = props => {
-  const [contributionList, setContributionList] = useState(mockRankingModuleList[1].rankingList)
+  const [contributionList, setContributionList] = useState([])
   const [loading, setLoading] = useState(false)
   const [contributeType, setContributeType] = useState(0)
   const navigate = useNavigate()

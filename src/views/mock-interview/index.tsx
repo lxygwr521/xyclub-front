@@ -222,7 +222,7 @@ const MockInterView: FC = () => {
             withCredentials
             action='/oss/upload'
             headers={{
-              satoken: 'jichi ' + tokenValue
+              satoken: 'xyclub ' + tokenValue
             }}
             data={{
               bucket: 'user',

@@ -1,4 +1,3 @@
-import Logo from '@/imgs/logo.jpg'
 import { HistoryOutlined, LikeOutlined, LoginOutlined, UserOutlined } from '@ant-design/icons'
 import TopMenu from '@components/top-menu'
 import HeadImg from '@imgs/head.jpg'
@@ -107,7 +106,8 @@ const Header = () => {
         }
       })
     } else {
-      navigate(e.item.props.path)
+      const path = menuItems.find(item => String(item.key) === e.key)?.path
+      if (path) navigate(path)
     }
   }
 
@@ -128,9 +128,7 @@ const Header = () => {
     <div className='head-navigator-box'>
       <div className='head-navigator'>
         <div className='head-navigator-left'>
-          <div className='head-navigator-logo'>
-            <img src={Logo} style={{ height: 50 }} />
-          </div>
+          <div className='head-navigator-logo'>xyClub</div>
           <TopMenu />
         </div>
         <div className='head-navigator-user-box'>
@@ -195,18 +193,15 @@ const Header = () => {
                   items: menuItems,
                   onClick: handleMenuClick
                 }}
-                placement='bottom'
+                placement='bottomRight'
                 trigger={['click']}
                 destroyPopupOnHide
-                overlayStyle={{
-                  width: '150px'
-                }}
+                getPopupContainer={trigger => trigger.parentElement ?? document.body}
+                overlayClassName='head-avatar-dropdown'
               >
-                {userInfo.avatar ? (
-                  <img src={userInfo.avatar} style={{ width: 36, height: 36 }} />
-                ) : (
-                  <img src={HeadImg} style={{ width: 36, height: 36 }} />
-                )}
+                <button type='button' className='head-avatar-trigger' aria-label='打开用户菜单'>
+                  <img src={userInfo.avatar || HeadImg} alt='' />
+                </button>
               </Dropdown>
             </div>
           )}

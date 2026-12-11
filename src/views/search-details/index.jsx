@@ -2,7 +2,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { queryParse } from '@utils'
 import req from '@utils/request'
 import { Card, Input, Pagination, Skeleton, message } from 'antd'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import './index.less'
@@ -25,7 +25,7 @@ const SearchDetails = () => {
     }
   }, [defaultValue])
 
-  const searchSubject = () => {
+  useEffect(() => {
     if (!searchValue) return
     setIsShowSkeleton(false)
     req({
@@ -42,7 +42,7 @@ const SearchDetails = () => {
         setQuestionList(res.data.result)
       }
     })
-  }
+  }, [searchValue, pageIndex])
 
   const handleJump = id => {
     navigate('/brush-question/' + id)
@@ -51,10 +51,6 @@ const SearchDetails = () => {
   const onChangePagination = curPage => {
     setPageIndex(curPage)
   }
-
-  useEffect(() => {
-    searchSubject()
-  }, [searchValue, pageIndex])
 
   return (
     <div className='search-details-box'>
@@ -86,50 +82,26 @@ const SearchDetails = () => {
             <Card style={{ width: '100%' }}>
               <div className='search-details-box-content-main'>
                 {questionList?.length > 0 ? (
-                  questionList.map((item, index) => {
-                    if (item.subjectAnswer) {
-                      return (
-                        <div className='search-details-box-content-main-item'>
-                          <div
-                            className='search-details-box-content-main-item-question'
-                            key={`search-details-question_${index}`}
-                            onClick={() => handleJump(item.subjectId)}
-                            dangerouslySetInnerHTML={{
-                              __html: item.subjectName
-                            }}
-                          ></div>
+                  questionList.map(item => {
+                    const subjectId = item.subjectId ?? item.id
+                    return (
+                      <div className='search-details-box-content-main-item' key={subjectId}>
+                        <div
+                          className='search-details-box-content-main-item-question'
+                          onClick={() => handleJump(subjectId)}
+                        >
+                          {item.subjectName}
+                        </div>
+                        {item.subjectAnswer && (
                           <div
                             className='search-details-box-content-main-item-answer'
-                            key={`search-details-answer_${index}`}
-                            onClick={() => handleJump(item.subjectId)}
-                            dangerouslySetInnerHTML={{
-                              __html: item.subjectAnswer + '...'
-                            }}
-                          ></div>
-                        </div>
-                      )
-                    } else {
-                      return (
-                        <div className='search-details-box-content-main-item'>
-                          <div
-                            className='search-details-box-content-main-item-question'
-                            key={`search-details-question_${index}`}
-                            onClick={() => handleJump(item.id)}
-                            dangerouslySetInnerHTML={{
-                              __html: item.subjectName
-                            }}
-                          ></div>
-                          <div
-                            className='search-details-box-content-main-item-answer'
-                            key={`search-details-answer_${index}`}
-                            onClick={() => handleJump(item.id)}
-                            dangerouslySetInnerHTML={{
-                              __html: item.subjectAnswer
-                            }}
-                          ></div>
-                        </div>
-                      )
-                    }
+                            onClick={() => handleJump(subjectId)}
+                          >
+                            {item.subjectAnswer}
+                          </div>
+                        )}
+                      </div>
+                    )
                   })
                 ) : (
                   <div className='search-null'>

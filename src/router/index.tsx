@@ -1,6 +1,11 @@
 import App from '@/App'
 import { lazy } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom'
+
+const LegacyCircleRedirect = () => {
+  const { search, hash } = useLocation()
+  return <Navigate to={{ pathname: '/xy-club', search, hash }} replace />
+}
 
 const router = createBrowserRouter([
   {
@@ -52,8 +57,12 @@ const router = createBrowserRouter([
         Component: lazy(() => import('@views/practise/practise-analytic'))
       },
       {
-        path: 'jichi-club',
+        path: 'xy-club',
         Component: lazy(() => import('@views/chicken-circle'))
+      },
+      {
+        path: 'jichi-club',
+        Component: LegacyCircleRedirect
       },
       {
         path: 'inter-list',

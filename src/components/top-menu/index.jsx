@@ -18,8 +18,8 @@ const MENULIST = [
   },
   {
     key: 'practiceQuestions',
-    title: '鸡圈',
-    route: '/jichi-club',
+    title: '圈子',
+    route: '/xy-club',
     finished: true
   },
   {

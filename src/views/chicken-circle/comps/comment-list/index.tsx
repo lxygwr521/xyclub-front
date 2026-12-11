@@ -1,7 +1,9 @@
-import { Button, Input, Upload, Image } from 'antd'
+import { Button, Input, Upload, Image, message } from 'antd'
+import type { UploadFile, UploadProps } from 'antd'
 import { useState, useEffect, FC } from 'react'
 import { useSelector } from 'react-redux'
 import { commentSave, getCommentList } from '../../service'
+import { getImageUrls } from '../../image-urls'
 import { CommentOutlined, FileImageOutlined, PlusOutlined, SmileOutlined } from '@ant-design/icons'
 import './index.less'
 import EmojiPicker from '../emoji-picker'
@@ -11,21 +13,28 @@ const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActiv
   const { userInfo } = useSelector(store => store.userInfo)
   const userInfoStorage = localStorage.getItem('userInfo')
   const { tokenValue = '' } = userInfoStorage ? JSON.parse(userInfoStorage) : {}
-  const [imgList, setImgList] = useState([])
+  const [imgList, setImgList] = useState<UploadFile[]>([])
 
   const changeComment = e => {
     setComment(e.target.value)
   }
 
   const saveComment = () => {
+    if (imgList.some(item => item.status === 'uploading')) {
+      message.warning('请等待图片上传完成')
+      return
+    }
+    const picUrlList = getImageUrls(imgList.map(item => item.response?.success ? item.response.data : null))
+    if (picUrlList.length !== imgList.length) {
+      message.warning('有图片上传失败，请移除后重新上传')
+      return
+    }
     const params = {
       momentId,
       replyType,
       content: comment,
-      targetId
-    }
-    if (imgList.length) {
-      params.picUrlList = imgList.map(item => item.response.data)
+      targetId,
+      ...(picUrlList.length ? { picUrlList } : {})
     }
     commentSave(params).then(() => {
       setComment('')
@@ -40,7 +49,7 @@ const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActiv
       <PlusOutlined />
     </button>
   )
-  const handleChange = ({ fileList }) => {
+  const handleChange: NonNullable<UploadProps['onChange']> = ({ fileList }) => {
     setImgList(fileList)
   }
   return (
@@ -62,7 +71,7 @@ const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActiv
             fileList={imgList}
             withCredentials
             headers={{
-              satoken: 'jichi ' + tokenValue
+              satoken: 'xyclub ' + tokenValue
             }}
             data={{
               bucket: 'user',
@@ -89,7 +98,7 @@ const CommentInput = ({ momentId, getList, replyType, targetId = '', changeActiv
                 withCredentials
                 action='/oss/upload'
                 headers={{
-                  satoken: 'jichi ' + tokenValue
+                  satoken: 'xyclub ' + tokenValue
                 }}
                 data={{
                   bucket: 'user',
@@ -153,6 +162,7 @@ const CommentItem = ({
   toName
 }) => {
   const [active, setActive] = useState(false)
+  const imageUrls = getImageUrls(picUrlList)
   const toggleActive = () => {
     setActive(!active)
   }
@@ -170,11 +180,11 @@ const CommentItem = ({
           )}
 
           <div className='comment-content'>{content}</div>
-          {picUrlList?.length && (
-            <Image.PreviewGroup items={picUrlList}>
+          {imageUrls.length > 0 && (
+            <Image.PreviewGroup items={imageUrls}>
               <div className='comment-img-list'>
-                {picUrlList.map((t: string) => (
-                  <Image key={t} width={90} src={t} />
+                {imageUrls.map((t, index) => (
+                  <Image key={`${t}-${index}`} width={90} src={t} />
                 ))}
               </div>
             </Image.PreviewGroup>

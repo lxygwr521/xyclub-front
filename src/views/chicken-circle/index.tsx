@@ -7,8 +7,10 @@ import {
   MessageTwoTone
 } from '@ant-design/icons'
 import { Avatar, Button, Card, Input, Popover, Tabs, message, Upload, Image } from 'antd'
+import type { UploadFile, UploadProps } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { fetchCircleList, saveMoment, getMoments } from './service'
+import { getImageUrls } from './image-urls'
 import CommentList from './comps/comment-list'
 import './index.less'
 import EmojiPicker from './comps/emoji-picker'
@@ -25,7 +27,7 @@ const Circle = () => {
   const [circleList, setCircleList] = useState([])
   const [currentSelectCircle, setCurrentSelectCircle] = useState(null)
   const [openFlag, setOpenFlag] = useState(false)
-  const [imgList, setImgList] = useState([])
+  const [imgList, setImgList] = useState<UploadFile[]>([])
   const [momentList, setMomentList] = useState([])
   const [currentReplyCommentId, setCurrentReplyCommentId] = useState(undefined)
   const finished = useRef(false)
@@ -111,12 +113,19 @@ const Circle = () => {
       message.warning('请选择圈子')
       return
     }
-    const params: any = {
-      circleId: currentSelectCircle?.id,
-      content: comment
+    if (imgList.some(item => item.status === 'uploading')) {
+      message.warning('请等待图片上传完成')
+      return
     }
-    if (imgList.length) {
-      params.picUrlList = imgList.map(item => item.response.data)
+    const picUrlList = getImageUrls(imgList.map(item => item.response?.success ? item.response.data : null))
+    if (picUrlList.length !== imgList.length) {
+      message.warning('有图片上传失败，请移除后重新上传')
+      return
+    }
+    const params = {
+      circleId: currentSelectCircle?.id,
+      content: comment,
+      ...(picUrlList.length ? { picUrlList } : {})
     }
     const res = await saveMoment(params)
     if (res.success) {
@@ -137,7 +146,7 @@ const Circle = () => {
       <PlusOutlined />
     </button>
   )
-  const handleChange = ({ fileList }) => {
+  const handleChange: NonNullable<UploadProps['onChange']> = ({ fileList }) => {
     setImgList(fileList)
   }
 
@@ -195,7 +204,7 @@ const Circle = () => {
             fileList={imgList}
             withCredentials
             headers={{
-              satoken: 'jichi ' + tokenValue
+              satoken: 'xyclub ' + tokenValue
             }}
             data={{
               bucket: 'user',
@@ -205,17 +214,22 @@ const Circle = () => {
           >
             {imgList.length >= 8 || imgList.length === 0 ? null : uploadButton}
           </Upload>
-          <Popover
-            placement='bottomLeft'
-            trigger='click'
-            open={openFlag}
-            onOpenChange={open => setOpenFlag(open)}
-            content={renderPopContent}
-          >
-            <div className='choose-circle'>
-              {currentSelectCircle?.circleName || '选择圈子'} {'>'}
-            </div>
-          </Popover>
+          <div className='circle-picker-anchor'>
+            <Popover
+              placement='rightTop'
+              trigger='click'
+              open={openFlag}
+              onOpenChange={setOpenFlag}
+              content={renderPopContent}
+              getPopupContainer={trigger => trigger.parentElement ?? document.body}
+              classNames={{ root: 'circle-picker-popover' }}
+              arrow={false}
+            >
+              <div className='choose-circle'>
+                {currentSelectCircle?.circleName || '选择圈子'} {'>'}
+              </div>
+            </Popover>
+          </div>
         </div>
         <div className='publish-options'>
           <div className='left-box'>
@@ -231,7 +245,7 @@ const Circle = () => {
               withCredentials
               action='/oss/upload'
               headers={{
-                satoken: 'jichi ' + tokenValue
+                satoken: 'xyclub ' + tokenValue
               }}
               data={{
                 bucket: 'user',
@@ -239,7 +253,7 @@ const Circle = () => {
               }}
               onChange={handleChange}
             >
-              <div>
+              <div className='image-trigger'>
                 <FileImageOutlined />
                 <span style={{ marginLeft: '8px' }}>图片</span>
               </div>
@@ -253,6 +267,7 @@ const Circle = () => {
         </div>
       </Card>
       {momentList.map((item: any) => {
+        const imageUrls = getImageUrls(item.picUrlList)
         return (
           <Card style={{ marginTop: '10px' }} bodyStyle={{ paddingBottom: 0 }} key={item.id}>
             <Meta
@@ -260,11 +275,11 @@ const Circle = () => {
               title={item.userName}
               description={item.content}
             />
-            {item.picUrlList?.length && (
-              <Image.PreviewGroup items={item.picUrlList}>
+            {imageUrls.length > 0 && (
+              <Image.PreviewGroup items={imageUrls}>
                 <div className='img-list'>
-                  {item.picUrlList.map((t: string) => (
-                    <Image key={t} width={110} src={t} />
+                  {imageUrls.map((t, index) => (
+                    <Image key={`${t}-${index}`} width={110} src={t} />
                   ))}
                 </div>
               </Image.PreviewGroup>

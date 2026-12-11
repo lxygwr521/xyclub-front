@@ -1,11 +1,11 @@
 import req from '@utils/request'
 
 export const RequestUrl = {
-  CircleList: '/circle/share/circle/list',
-  MomentSave: '/circle/share/moment/save',
-  GetMoments: '/circle/share/moment/getMoments',
-  CommentSave: '/circle/share/comment/save',
-  CommentList: '/circle/share/comment/list'
+  CircleList: '/share/circle/list',
+  MomentSave: '/share/moment/save',
+  GetMoments: '/share/moment/getMoments',
+  CommentSave: '/share/comment/save',
+  CommentList: '/share/comment/list'
 }
 
 const baseService = ({ method = 'get', url = '', params = {} }) => {

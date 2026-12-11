@@ -120,8 +120,15 @@ const UserInfo = () => {
   }
 
   const handleChange = ({ file }) => {
-    if (file.status === 'done' && file.response.success && file.response.data) {
-      setAvatar(file.response.data)
+    if (file.status !== 'done' && file.status !== 'error') return
+
+    const result = file.response
+    if (file.status === 'done' && result?.success && result.data) {
+      setAvatar(result.data)
+    } else if (result?.code === 401 || file.error?.status === 401) {
+      message.error('登录状态已失效，请重新登录后上传头像')
+    } else {
+      message.error('头像上传失败，请重试')
     }
   }
 
@@ -149,7 +156,7 @@ const UserInfo = () => {
                     withCredentials
                     action='/oss/upload'
                     headers={{
-                      satoken: 'jichi ' + tokenValue
+                      satoken: 'xyclub ' + tokenValue
                     }}
                     data={{
                       bucket: 'user',

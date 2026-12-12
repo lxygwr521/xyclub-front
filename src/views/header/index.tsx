@@ -1,7 +1,8 @@
-import { HistoryOutlined, LikeOutlined, LoginOutlined, UserOutlined } from '@ant-design/icons'
+import { HistoryOutlined, LikeOutlined, LoginOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons'
 import TopMenu from '@components/top-menu'
 import HeadImg from '@imgs/head.jpg'
 import LoginQrcode from '@imgs/personal_qr_code.jpg'
+import { modelConfigPath } from '@utils/model-config'
 import req from '@utils/request'
 import { Button, Dropdown, Input, Modal, Popover, Space, message } from 'antd'
 import { useSelector } from 'react-redux'
@@ -17,6 +18,12 @@ const menuItems = [
     key: 1,
     icon: <UserOutlined style={{ fontSize: '16px' }} />,
     path: '/user-info'
+  },
+  {
+    label: '模型配置',
+    key: 'model-config',
+    icon: <SettingOutlined style={{ fontSize: '16px' }} />,
+    path: modelConfigPath
   },
   {
     label: '我的点赞',

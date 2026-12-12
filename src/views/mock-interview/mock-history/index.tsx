@@ -1,93 +1,41 @@
-import { useState, useEffect, FC, useCallback, useRef } from 'react'
-import req from '@utils/request'
-import styles from './index.module.less'
-import { Button } from 'antd'
-import dayjs from 'dayjs'
-import cn from 'classnames'
-import { useNavigate } from 'react-router-dom'
+import { Alert, Card, Empty, List, Pagination, Tag } from 'antd'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { interviewRequest, Session, sessionLabels } from '../api'
+import styles from '../index.module.less'
 
-interface HistoryItem {
-  id: number
-  avgScore: number
-  keyWords: string
-  tip: string
-  createdTime: number
-}
-
-const MockHistory: FC = () => {
-  const navigate = useNavigate()
-  const [historyList, setHistoryList] = useState<HistoryItem[]>([])
-  const finished = useRef(false)
-  const [pageInfo, setPageInfo] = useState({
-    pageNo: 1,
-    pageSize: 10
-  })
-
-  const fetchHistoryList = useCallback(() => {
-    req(
-      {
-        method: 'post',
-        url: '/interview/getHistory',
-        data: { pageInfo }
-      },
-      '/interview'
-    ).then(res => {
-      setHistoryList(pre =>
-        pageInfo.pageNo === 1 ? res.data.result : [...pre, ...res.data.result]
-      )
-      if (res.data.result < 10) {
-        finished.current = true
-      }
-    })
-  }, [pageInfo])
+export default function MockInterviewHistory() {
+  const [records, setRecords] = useState<Session[]>([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    fetchHistoryList()
-  }, [fetchHistoryList, pageInfo])
-
-  const toDetail = (id: number) => {
-    navigate('/inter-detail/' + id)
-  }
-
-  const scrollHandler = e => {
-    const scrollTop = e.target.scrollTop // listBox 滚动条向上卷曲出去的长度，随滚动变化
-    const clientHeight = e.target.clientHeight // listBox 的视口可见高度，固定不变
-    const scrollHeight = e.target.scrollHeight // listBox 的整体高度，随数据加载变化
-    const safeHeight = 10 // 安全距离，距离底部XX时，触发加载
-    const tempVal = scrollTop + clientHeight + safeHeight
-    if (tempVal >= scrollHeight) {
-      if (!finished.current) {
-        setPageInfo({
-          pageNo: pageInfo.pageNo + 1,
-          pageSize: 10
-        })
-      }
-    }
-  }
+    let active = true
+    setLoading(true)
+    setError('')
+    interviewRequest<{ records: Session[]; total: number }>(`?pageNo=${page}&pageSize=20`)
+      .then(data => { if (active) { setRecords(data.records); setTotal(data.total) } })
+      .catch(cause => { if (active) setError(cause.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [page])
 
   return (
-    <div className={styles.wrapper} onScroll={scrollHandler}>
-      {historyList.map(item => {
-        return (
-          <div key={item.id} className={styles.listItem}>
-            <div className={styles.leftBox}>
-              <div className={styles.scoreBox}>{item.avgScore}</div>
-              <div className={styles.scoreLabel}>得分</div>
-            </div>
-            <div className={styles.rightBox}>
-              <div className={cn(styles.rightItem, styles.title)}>{item.keyWords}</div>
-              <div className={cn(styles.rightItem, styles.desc)}>{item.tip}</div>
-              <div className={styles.rightItem}>
-                <div>{dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss')}</div>
-                <Button type='primary' ghost onClick={() => toDetail(item.id)}>
-                  查看详情
-                </Button>
-              </div>
-            </div>
-          </div>
-        )
-      })}
-    </div>
+    <main className={styles.page} aria-busy={loading}>
+      <div className={styles.heading}><h1>面试历史</h1><Link to='/inter-list'>开始新面试</Link></div>
+      {error ? <Alert type='error' message={error} showIcon /> : <Card>
+        <List loading={loading} dataSource={records} rowKey='id' locale={{ emptyText: <Empty description='暂无面试记录' /> }}
+          renderItem={item => (
+            <List.Item>
+              <List.Item.Meta title={<Link to={`/inter-detail/${item.id}`}>{item.targetRole}</Link>}
+                description={new Date(item.createdTime).toLocaleString()} />
+              <Tag>{sessionLabels[item.status]}{item.status === 'COMPLETED' && ` · ${item.totalScore} 分`}</Tag>
+            </List.Item>
+          )} />
+        {total > 20 && <Pagination current={page} total={total} pageSize={20} showSizeChanger={false} onChange={setPage} />}
+      </Card>}
+    </main>
   )
 }
-export default MockHistory

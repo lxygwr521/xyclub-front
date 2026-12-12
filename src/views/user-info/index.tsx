@@ -1,9 +1,11 @@
 import { LoadingOutlined, PlusOutlined } from '@ant-design/icons'
 import { saveUserInfo } from '@features/userInfoSlice.ts'
+import { modelConfigPath } from '@utils/model-config'
 import req from '@utils/request'
 import { Button, Card, Col, Form, Input, Radio, Row, Upload, message } from 'antd'
 import { memo, useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
+import { Link } from 'react-router-dom'
 
 import './index.less'
 
@@ -141,7 +143,7 @@ const UserInfo = () => {
 
   return (
     <div className='user-info-box'>
-      <Card title='基本信息'>
+      <Card title='基本信息' extra={<Link to={modelConfigPath}>模型配置</Link>}>
         <Form {...layout} colon={false} form={form}>
           <Row>
             <Col span={16}>

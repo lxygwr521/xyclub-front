@@ -41,6 +41,10 @@ const router = createBrowserRouter([
         Component: lazy(() => import('@views/search-details'))
       },
       {
+        path: 'personal-center/model-config',
+        Component: lazy(() => import('@views/personal-center/model-config'))
+      },
+      {
         path: 'personal-center/:tab',
         Component: lazy(() => import('@views/personal-center'))
       },
